@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRI // Tests</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #0f1318;
+    --bg3: #141920;
+    --border: #1e2730;
+    --border2: #253040;
+    --accent: #00d4ff;
+    --accent2: #0099cc;
+    --green: #00ff88;
+    --green2: #00cc6a;
+    --red: #ff4466;
+    --red2: #cc2244;
+    --yellow: #ffcc00;
+    --yellow2: #cc9900;
+    --text: #c8d8e8;
+    --text2: #7a9ab5;
+    --text3: #4a6a80;
+    --font: 'JetBrains Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline effect */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,212,255,0.012) 2px,
+      rgba(0,212,255,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ═══════════════════ HEADER ═══════════════════ */
+  .header {
+    padding: 28px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .logo-main {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .logo-sep { color: var(--border2); font-size: 18px; }
+
+  .logo-sub {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    text-align: right;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .header-meta span { display: block; margin-top: 3px; color: var(--text2); }
+
+  /* ═══════════════════ MODULE SELECTOR ═══════════════════ */
+  #screen-home {
+    padding: 60px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .home-title {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .home-heading {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .home-heading span { color: var(--accent); }
+
+  .home-desc {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 48px;
+    letter-spacing: 1px;
+  }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .module-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .module-card:hover {
+    border-color: var(--accent2);
+    background: var(--bg3);
+    transform: translateY(-2px);
+  }
+
+  .module-card:hover::before { opacity: 1; }
+
+  .module-id {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .module-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .module-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .module-meta i { color: var(--text2); }
+
+  .all-modules-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid var(--accent2);
+    border-radius: 4px;
+    padding: 16px 24px;
+    cursor: pointer;
+    color: var(--accent);
+    font-family: var(--font);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    width: 100%;
+    transition: all 0.2s;
+  }
+
+  .all-modules-btn:hover {
+    background: rgba(0,212,255,0.07);
+    border-color: var(--accent);
+  }
+
+  /* ═══════════════════ QUIZ SCREEN ═══════════════════ */
+  #screen-quiz { display: none; padding: 0; }
+
+  .quiz-topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .quiz-module-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .quiz-score-badge {
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .quiz-score-badge b { color: var(--green); }
+
+  .btn-exit-quiz {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    font-family: var(--font);
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    cursor: pointer;
+    border-radius: 3px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-exit-quiz:hover { border-color: var(--red2); color: var(--red); }
+
+  /* ═══════════════════ QUESTION AREA ═══════════════════ */
+  .question-area {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  .q-counter {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    border: 1px solid;
+  }
+
+  .type-single { color: var(--accent); border-color: var(--accent2); background: rgba(0,212,255,0.06); }
+  .type-multi  { color: var(--yellow); border-color: var(--yellow2); background: rgba(255,204,0,0.06); }
+  .type-tf     { color: var(--green);  border-color: var(--green2);  background: rgba(0,255,136,0.06); }
+  .type-fill   { color: #ff88cc; border-color: #cc4488; background: rgba(255,136,204,0.06); }
+
+  .q-text {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 32px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Options */
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .option-item:hover:not(.disabled) {
+    border-color: var(--accent2);
+    background: rgba(0,212,255,0.04);
+  }
+
+  .option-item.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  .option-item.correct {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.08);
+    color: var(--green);
+  }
+
+  .option-item.incorrect {
+    border-color: var(--red);
+    background: rgba(255,68,102,0.08);
+    color: var(--red);
+    text-decoration: line-through;
+    opacity: 0.8;
+  }
+
+  .option-item.show-correct {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.05);
+    color: var(--green);
+  }
+
+  .option-item.disabled { cursor: default; }
+
+  .option-letter {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    min-width: 18px;
+    padding-top: 1px;
+    letter-spacing: 1px;
+  }
+
+  .option-item.correct .option-letter,
+  .option-item.show-correct .option-letter { color: var(--green); }
+  .option-item.incorrect .option-letter { color: var(--red); }
+  .option-item.selected .option-letter { color: var(--accent); }
+
+  /* Fill in the blank */
+  .fill-wrap { display: flex; flex-direction: column; gap: 12px; }
+
+  .fill-input {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .fill-input:focus { border-color: var(--accent2); }
+  .fill-input.correct { border-color: var(--green); color: var(--green); }
+  .fill-input.incorrect { border-color: var(--red); color: var(--red); }
+
+  /* Feedback */
+  .feedback-box {
+    margin-top: 24px;
+    padding: 16px 20px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+    border-left: 3px solid;
+  }
+
+  .feedback-box.correct-fb {
+    background: rgba(0,255,136,0.06);
+    border-color: var(--green);
+    color: var(--green2);
+  }
+
+  .feedback-box.incorrect-fb {
+    background: rgba(255,68,102,0.06);
+    border-color: var(--red);
+    color: #ff8899;
+  }
+
+  .feedback-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .feedback-box.correct-fb .feedback-label { color: var(--green); }
+  .feedback-box.incorrect-fb .feedback-label { color: var(--red); }
+
+  /* Action buttons */
+  .action-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    padding: 12px 28px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 12px 28px;
+    font-family: var(--font);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+  /* ═══════════════════ RESULTS SCREEN ═══════════════════ */
+  #screen-results {
+    display: none;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .results-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .results-score-big {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .results-score-big.grade-a { color: var(--green); }
+  .results-score-big.grade-b { color: var(--accent); }
+  .results-score-big.grade-c { color: var(--yellow); }
+  .results-score-big.grade-d { color: var(--red); }
+
+  .results-module-name {
+    font-size: 13px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  /* Incorrect review */
+  .review-section { margin-bottom: 40px; }
+
+  .review-title {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,68,102,0.2);
+  }
+
+  .review-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red2);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+  }
+
+  .review-q {
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  .review-answer-row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12px;
+  }
+
+  .review-lbl {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    min-width: 80px;
+  }
+
+  .review-your { color: var(--red); }
+  .review-correct { color: var(--green); }
+
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ═══════════════════ RESPONSIVE ═══════════════════ */
+  @media (max-width: 600px) {
+    .header { padding: 20px; }
+    .header-meta { display: none; }
+    #screen-home { padding: 40px 20px; }
+    .question-area { padding: 32px 20px; }
+    #screen-results { padding: 40px 20px; }
+    .quiz-topbar { padding: 12px 20px; }
+    .results-stats { grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .results-score-big { font-size: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header">
+  <div class="logo">
+    <span class="logo-main">SRI</span>
+    <span class="logo-sep">//</span>
+    <span class="logo-sub">Tests de autoevaluación</span>
+  </div>
+  <div class="header-meta">
+    Servicios en Red
+    <span id="hdr-info">Selecciona un módulo</span>
+  </div>
+</header>
+
+<!-- ═══════════ HOME SCREEN ═══════════ -->
+<div id="screen-home">
+  <p class="home-title">Autoevaluación</p>
+  <h1 class="home-heading">Servicios en <span>Red</span></h1>
+  <p class="home-desc">// Selecciona un módulo para comenzar el test aleatorio</p>
+
+  <div class="modules-grid" id="modules-grid"></div>
+
+  <button class="all-modules-btn" onclick="startQuiz('ALL')">
+    ▶ &nbsp; Todos los módulos — test global
+  </button>
+</div>
+
+<!-- ═══════════ QUIZ SCREEN ═══════════ -->
+<div id="screen-quiz">
+  <div class="quiz-topbar">
+    <span class="quiz-module-label" id="quiz-module-label">—</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <span class="quiz-score-badge" id="quiz-score-badge">0 / 0</span>
+    <button class="btn-exit-quiz" onclick="exitQuiz()">✕ Salir</button>
+  </div>
+
+  <div class="question-area">
+    <p class="q-counter" id="q-counter">Pregunta 1 de 10</p>
+    <span class="q-type-badge" id="q-type-badge"></span>
+    <p class="q-text" id="q-text"></p>
+
+    <ul class="options-list" id="options-list"></ul>
+
+    <div class="fill-wrap" id="fill-wrap" style="display:none">
+      <input type="text" class="fill-input" id="fill-input" placeholder="Escribe tu respuesta..." autocomplete="off" />
+    </div>
+
+    <div class="feedback-box" id="feedback-box">
+      <span class="feedback-label" id="feedback-label"></span>
+      <span id="feedback-text"></span>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" id="btn-confirm" onclick="confirmAnswer()">Confirmar</button>
+      <button class="btn-primary" id="btn-next" onclick="nextQuestion()" style="display:none">Siguiente →</button>
+      <button class="btn-secondary" id="btn-skip" onclick="skipQuestion()">Omitir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESULTS SCREEN ═══════════ -->
+<div id="screen-results">
+  <div class="results-header">
+    <p class="results-label">Resultado final</p>
+    <div class="results-score-big" id="res-score-big">—</div>
+    <p class="results-module-name" id="res-module-name">—</p>
+  </div>
+
+  <div class="results-stats">
+    <div class="stat-box">
+      <div class="stat-val" id="res-correct">0</div>
+      <div class="stat-lbl">Correctas</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="res-incorrect" style="color:var(--red)">0</div>
+      <div class="stat-lbl">Incorrectas</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="res-total">0</div>
+      <div class="stat-lbl">Total</div>
+    </div>
+  </div>
+
+  <div class="review-section" id="review-section"></div>
+
+  <div class="results-actions">
+    <button class="btn-primary" id="btn-repeat" onclick="repeatQuiz()">↺ &nbsp;Repetir módulo</button>
+    <button class="btn-primary" id="btn-review-incorrect" onclick="retryIncorrect()" style="display:none">⟳ &nbsp;Repasar incorrectas</button>
+    <button class="btn-secondary" onclick="goHome()">← &nbsp;Módulos</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  BANCO DE PREGUNTAS — SRI
+// ═══════════════════════════════════════════════════════
+const MODULES = [
+  {
+    id: 'SRI01',
+    name: 'DHCP — Servicio de configuración dinámica',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'single',
+        text: '¿Qué puerto del servidor DHCP se usa para comunicarse con los clientes?',
+        options: ['UDP 67','UDP 68','TCP 67','TCP 68'],
+        correct: [0],
+        explanation: 'El servidor DHCP usa el puerto UDP 67 para comunicarse con los clientes (el cliente usa el UDP 68).'
+      },
+      {
+        type: 'single',
+        text: 'Para especificar en dhcpd.conf las IP de los servidores DNS que se enviarán a los clientes DHCP, se utiliza la directiva:',
+        options: ['option dns-servers','option domain-name-servers','option domain-name','option ip-dns-servers'],
+        correct: [1],
+        explanation: 'La directiva correcta es "option domain-name-servers".'
+      },
+      {
+        type: 'single',
+        text: '¿Qué ocurre al ejecutar en Linux el comando "ifup eth0"?',
+        options: ['Se solicita la renovación de la concesión para eth0.','Se solicita una nueva concesión DHCP para eth0.','Se desactiva el adaptador eth0.','Se activa el adaptador eth0.'],
+        correct: [3],
+        explanation: '"ifup eth0" activa el adaptador de red eth0.'
+      },
+      {
+        type: 'tf',
+        text: 'La herramienta webmin permite mostrar el contenido del archivo de configuración dhcpd.conf y también permite su modificación escribiendo directamente sobre él. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Webmin permite ver y modificar directamente el archivo dhcpd.conf.'
+      },
+      {
+        type: 'single',
+        text: 'Para detener el servicio DHCP en sistemas Windows, se debe ejecutar el comando:',
+        options: ['IFDOWN','SERVICE DHCP STOP','NET DHCP STOP','NET STOP dhcp'],
+        correct: [3],
+        explanation: 'En Windows el comando es "NET STOP dhcp" para detener el servicio DHCP.'
+      },
+      {
+        type: 'single',
+        text: 'En sistemas Windows, para que un cliente DHCP libere la concesión de una IP, se usa el comando:',
+        options: ['ipconfig /cancel','ipconfig /renew','ipconfig /release','ipconfig /deny'],
+        correct: [2],
+        explanation: '"ipconfig /release" libera la concesión DHCP en Windows.'
+      },
+      {
+        type: 'single',
+        text: 'Un agente relay sirve para:',
+        options: [
+          'Que los clientes DHCP de una red reciban la configuración desde un servidor DHCP situado en otra red.',
+          'Que los clientes de configuración automática configuren sus parámetros sin servidor DHCP.',
+          'Que los clientes DHCP retransmitan su dirección IP a todos los ordenadores.',
+          'Que un cliente DHCP acceda a Internet sin puerta de enlace.'
+        ],
+        correct: [0],
+        explanation: 'El agente relay reenvía peticiones DHCP a un servidor en otra subred.'
+      },
+      {
+        type: 'single',
+        text: 'En sistemas Debian/Ubuntu, ¿con qué comando se puede solicitar la renovación de una concesión DHCP?',
+        options: ['ifconfig /renew','ipconfig /renew','ifconfig /release','dhclient'],
+        correct: [3],
+        explanation: 'El comando "dhclient" solicita o renueva una concesión DHCP en Linux Debian/Ubuntu.'
+      },
+      {
+        type: 'single',
+        text: 'Un ordenador siempre recibe la misma IP y ningún otro puede recibir esa IP. ¿Qué modo de asignación realiza el servidor DHCP?',
+        options: ['Fijo.','Manual.','Automático.','Dinámico.'],
+        correct: [1],
+        explanation: 'El modo "Manual" (también llamado estático por MAC) reserva una IP fija a un cliente concreto.'
+      },
+      {
+        type: 'single',
+        text: 'Un cliente DHCP envía un mensaje para buscar en la red algún servidor DHCP que le ofrezca una concesión. El mensaje se llama:',
+        options: ['DHCP_DISCOVER','DHCPDISCOVER'],
+        correct: [0],
+        explanation: 'El mensaje correcto es DHCP_DISCOVER (con guion bajo, según la notación del temario).'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'single',
+        text: 'En dhcpd.conf se ha configurado globalmente 2 h de concesión, en una subnet 3 h y en una reserva dentro de la subnet 4 h. ¿Qué tiempo se asignará al cliente de la reserva?',
+        options: [
+          'De 2 horas porque se asigna el tiempo menor.',
+          'De 2 horas porque prevalece el tiempo global.',
+          'De 3 horas porque prevalece lo que se asigna en las declaraciones subnet.',
+          'De 4 horas porque prevalece lo que se establece a nivel más local.'
+        ],
+        correct: [3],
+        explanation: 'En DHCP prevalece el valor más específico (más local), por lo que se asignan 4 horas.'
+      },
+      {
+        type: 'single',
+        text: 'En la herramienta de administración del servicio DHCP de Windows Server, un rango de direcciones IP se debe definir dentro de:',
+        options: ['Una reserva.','Una subred.','Un ámbito.','Un grupo.'],
+        correct: [2],
+        explanation: 'En Windows Server los rangos de IP se definen dentro de un "ámbito" (scope).'
+      },
+      {
+        type: 'tf',
+        text: 'En Linux, el archivo dhcpd.leases almacena información sobre todas las concesiones dadas por el servidor DHCP desde que se inició por última vez. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. El archivo dhcpd.leases almacena las concesiones activas, no solo desde el último inicio.'
+      },
+      {
+        type: 'single',
+        text: 'Para obtener en Windows las direcciones IP, máscaras y otros parámetros de los adaptadores de red, se usa el comando:',
+        options: ['ifconfig','ipconfig','net ip','netsh ip'],
+        correct: [1],
+        explanation: '"ipconfig" muestra la configuración de red en sistemas Windows.'
+      },
+      {
+        type: 'single',
+        text: 'En el servidor DHCP de Linux, el parámetro relativo a la puerta de enlace que se enviará a los clientes es:',
+        options: ['option routers.','option Gateway.','Gateway server.','option Forwarders.'],
+        correct: [0],
+        explanation: 'La directiva correcta en Linux para la puerta de enlace DHCP es "option routers".'
+      },
+      {
+        type: 'fill',
+        text: 'Cuando a un servidor DHCP integrado en un dominio de Windows Server le está permitido asignar parámetros de red, se dice que el servidor DHCP es un servidor ______.',
+        correct: ['autorizado'],
+        explanation: 'Un servidor DHCP en un dominio Windows debe estar "autorizado" en Active Directory para funcionar.'
+      },
+      {
+        type: 'single',
+        text: 'En un proceso normal de solicitud de IP, los mensajes DHCP se transmiten en este orden:',
+        options: [
+          'DHCP_DISCOVER, DHCP_REQUEST, DHCP_OFFER, DHCP_ACK.',
+          'DHCP_DISCOVER, DHCP_OFFER, DHCP_REQUEST, DHCP_ACK.',
+          'DHCP_OFFER, DHCP_DISCOVER, DHCP_REQUEST, DHCP_ACCEPT.',
+          'DHCP_OFFER, DHCP_REQUEST, DHCP_DISCOVER, DHCP_ACCEPT.'
+        ],
+        correct: [1],
+        explanation: 'El orden correcto es: DISCOVER → OFFER → REQUEST → ACK (DORA).'
+      },
+      {
+        type: 'single',
+        text: 'Un cliente DHCP debe iniciar el proceso de renovación de la concesión cuando:',
+        options: [
+          'Ha finalizado la concesión anterior.',
+          'Se ha agotado el tiempo de concesión por defecto.',
+          'Se ha agotado la mitad del tiempo establecido en max-lease-time.',
+          'Se ha agotado la mitad del tiempo de concesión asignado.'
+        ],
+        correct: [3],
+        explanation: 'El cliente inicia la renovación al llegar a la mitad del tiempo de concesión asignado (T1).'
+      },
+      {
+        type: 'tf',
+        text: 'En una red hay dos servidores DHCP asignando dinámicamente los mismos rangos de IP. Aunque asignen el mismo conjunto de direcciones, nunca se producirán conflictos de IP. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Los servidores DHCP detectan conflictos mediante "ping" antes de asignar una IP (DHCP conflict detection).'
+      },
+      {
+        type: 'fill',
+        text: 'El parámetro de dhcpd.conf que establece el tiempo de concesión por defecto para los clientes DHCP se llama ______.',
+        correct: ['default-lease-time'],
+        explanation: 'La directiva "default-lease-time" define el tiempo de concesión por defecto en el servidor DHCP de Linux.'
+      }
+    ]
+  },
+  {
+    id: 'SRI02',
+    name: 'DNS — Sistema de nombres de dominio',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'single',
+        text: 'Un servidor DNS reenviador es:',
+        options: [
+          'Un servidor DNS designado por otros servidores DNS para resolver nombres fuera del dominio en el que se encuentran.',
+          'Cualquiera de los 13 servidores raíz al que los servidores DNS solicitan la resolución de nombres de Internet.',
+          'Un servidor DNS primario que redirige una consulta de un nombre externo hacia otro servidor DNS.',
+          'Un servidor DNS que delega la administración de los nombres de un subdominio a otro servidor DNS.'
+        ],
+        correct: [0],
+        explanation: 'Un servidor reenviador (forwarder) es designado por otros servidores DNS para resolver nombres externos al dominio.'
+      },
+      {
+        type: 'single',
+        text: 'En Linux Debian/Ubuntu, el archivo de configuración de bind "named.conf" incluye varios archivos. El dedicado a declarar nuevas zonas se llama:',
+        options: ['named.conf.local.','named.conf.zones.','named.conf.options.','named.conf.default.'],
+        correct: [0],
+        explanation: 'El archivo "named.conf.local" es donde el administrador declara las nuevas zonas en Debian/Ubuntu.'
+      },
+      {
+        type: 'single',
+        text: 'En la declaración de una zona de resolución inversa para la red 170.16.0.0/16, el nombre de la zona será:',
+        options: ['16.170.in-addr.arpa.','0.16.170.in-addr.arpa.','0.0.16.170.in-addr.arpa.','170.16.0.in-addr.arpa.'],
+        correct: [0],
+        explanation: 'Para una red /16 (dos octetos), la zona inversa es "16.170.in-addr.arpa." (octetos invertidos sin los ceros de host).'
+      },
+      {
+        type: 'single',
+        text: 'En un cliente DNS, el resolutor de nombres consulta primero:',
+        options: ['La caché DNS.','El archivo local hosts.','Al primer servidor DNS.','Al primer servidor DNS primario.'],
+        correct: [0],
+        explanation: 'El resolutor consulta primero la caché DNS local antes de hacer consultas externas.'
+      },
+      {
+        type: 'fill',
+        text: 'Una resolución que obtiene un nombre DNS de un equipo a partir de su dirección IP se dice que es una resolución ______.',
+        correct: ['inversa','Inversa'],
+        explanation: 'La resolución inversa obtiene el nombre de dominio a partir de una dirección IP (registros PTR).'
+      },
+      {
+        type: 'single',
+        text: 'Una transferencia de zona entre un servidor DNS primario y uno secundario se produce:',
+        options: [
+          'Cuando lo solicita el secundario.',
+          'Siempre que lo solicite el primario.',
+          'Cuando se hace alguna modificación en la zona.',
+          'Cada vez que en el secundario se edita la zona.'
+        ],
+        correct: [0],
+        explanation: 'La transferencia de zona es iniciada por el servidor secundario, no por el primario.'
+      },
+      {
+        type: 'single',
+        text: 'Un registro CNAME contiene en el campo propietario:',
+        options: ['El nombre alias de un equipo.','El nombre real de un equipo.','El nombre de la zona.','El nombre del dominio.'],
+        correct: [0],
+        explanation: 'El registro CNAME asocia un alias (propietario) con el nombre canónico real del equipo.'
+      },
+      {
+        type: 'single',
+        text: 'Para declarar en bind que solo el servidor 195.235.113.3 actuará como reenviador, la directiva correcta es:',
+        options: [
+          'forwarders {195.235.113.3; };.',
+          'forward 195.235.113.3;.',
+          'forwarders {195.235.113.3 };.',
+          'forward {195.235.113.3};.'
+        ],
+        correct: [0],
+        explanation: 'La sintaxis correcta es: forwarders { IP; }; (con punto y coma tras la IP y fuera de las llaves).'
+      },
+      {
+        type: 'single',
+        text: 'En un archivo de zona, para indicar que la zona es secundaria, se utiliza la directiva:',
+        options: ['type slave.','type master.','type secondary.','type hint.'],
+        correct: [0],
+        explanation: 'En bind9, una zona secundaria se declara con "type slave" (o "type secondary" en versiones recientes).'
+      },
+      {
+        type: 'single',
+        text: 'Para especificar en la zona DNS "aula.org" que el ordenador "info" es servidor de correo, el registro correcto es:',
+        options: [
+          '"aula.org . IN MX 0 info.aula.org.".',
+          '"info.aula.org. IN MX 0 1 aula.org."',
+          '"info.aula.org IN MX 0 1 aula.org."',
+          '"info IN MX 0 aula.org.".'
+        ],
+        correct: [0],
+        explanation: 'El registro MX correcto apunta desde la zona (aula.org.) al FQDN del servidor de correo (info.aula.org.).'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'fill',
+        text: 'El tipo de registro de recursos de una zona que sirve para declarar que un equipo es servidor DNS en la zona se llama ______.',
+        correct: ['NS'],
+        explanation: 'El registro NS (Name Server) declara qué servidores son autoritativos para una zona.'
+      },
+      {
+        type: 'tf',
+        text: 'En un proceso de resolución iterativa, un servidor DNS envía una consulta a uno de los servidores raíz y este le devuelve información sobre los servidores TLD que deben resolver la consulta a continuación. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. En la resolución iterativa, el servidor raíz devuelve una referencia a los servidores TLD.'
+      },
+      {
+        type: 'single',
+        text: 'Si el nombre DNS de un equipo es "dominio.pc.net", el hostname de ese nombre es:',
+        options: ['"dominio".', '"net".', '"pc.net".', '"dominio.pc".'],
+        correct: [0],
+        explanation: 'El hostname es la parte más a la izquierda del FQDN, en este caso "dominio".'
+      },
+      {
+        type: 'single',
+        text: 'El servicio DNS se comunica con los clientes DNS usando el puerto:',
+        options: ['UDP 53.','UDP 67.','TCP 67.','TCP 25.'],
+        correct: [0],
+        explanation: 'El DNS usa por defecto el puerto UDP 53 para las consultas normales.'
+      },
+      {
+        type: 'single',
+        text: 'Cuando en nuestra red hay un servidor DNS con DDNS activado, ¿quién solicita la actualización de la zona cuando un equipo recibe una nueva IP por DHCP?',
+        options: ['El cliente DHCP.','El servidor DHCP.','El servidor DNS.','El cliente DNS del equipo que recibió la IP.'],
+        correct: [1],
+        explanation: 'En DDNS, es el servidor DHCP quien solicita al servidor DNS que actualice el registro correspondiente.'
+      },
+      {
+        type: 'fill',
+        text: 'A un nombre DNS que representa el nombre completo de un equipo dentro del espacio de nombres de dominio se le conoce con las siglas ______.',
+        correct: ['FQDN'],
+        explanation: 'FQDN = Fully Qualified Domain Name. Incluye el nombre del host y todos los dominios hasta la raíz.'
+      },
+      {
+        type: 'single',
+        text: 'Un dominio de primer nivel de tipo ccTLD:',
+        options: [
+          'Integra dominios que pertenecen a un país.',
+          'Integra dominios que ofrecen sus servicios en un determinado idioma.',
+          'Tiene un nombre formado por dos o más letras.',
+          'Integra dominios con objetivos comerciales.'
+        ],
+        correct: [0],
+        explanation: 'ccTLD (Country Code TLD) identifica dominios asociados a un país específico (ej: .es, .fr, .uk).'
+      },
+      {
+        type: 'single',
+        text: 'En el módulo bind de webmin, el nombre usado para indicar una zona que resuelve nombres directamente es:',
+        options: ['Reenvío.','Directa.','Inversa.','Resolución directa.'],
+        correct: [0],
+        explanation: 'En webmin, las zonas de resolución directa se denominan "Reenvío" (forward zones).'
+      },
+      {
+        type: 'tf',
+        text: 'En el módulo bind de webmin se puede establecer que se creen automáticamente los registros PTR de resolución inversa al añadir registros tipo A. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Webmin permite crear los PTR inversos automáticamente al añadir registros A.'
+      },
+      {
+        type: 'single',
+        text: 'Para obtener los servidores NS del dominio ejemplo.com, hay que ejecutar:',
+        options: ['dig ns ejemplo.com.','dig ejemplo.com.','dig ejemplo.com ns.','ns dig ejemplo.com.'],
+        correct: [2],
+        explanation: 'La sintaxis correcta con dig es: "dig ejemplo.com ns" (nombre del dominio seguido del tipo de registro).'
+      }
+    ]
+  },
+  {
+    id: 'SRI03',
+    name: 'FTP — Transferencia de archivos',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'single',
+        text: 'Con FileZilla Client, ¿en qué opción se puede limitar la velocidad máxima de las descargas?',
+        options: ['Conexión > velocidades.','Transferencias.','Ancho de banda.','Registro.'],
+        correct: [1],
+        explanation: 'La limitación de velocidad en FileZilla Client se configura en la sección "Transferencias".'
+      },
+      {
+        type: 'tf',
+        text: 'En vsftpd, los nombres de los usuarios anónimos son siempre "anonymous" y "ftp" y no se pueden cambiar esos nombres ni añadir otros. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. En vsftpd se pueden configurar distintos nombres para el acceso anónimo.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de las siguientes directivas de vsftpd permite establecer si los usuarios anónimos pueden almacenar archivos en el directorio remoto?',
+        options: ['anon_write_enable','write_enable','anon_upload_enable','paste_enable'],
+        correct: [2],
+        explanation: '"anon_upload_enable=YES" permite a los usuarios anónimos subir archivos al servidor vsftpd.'
+      },
+      {
+        type: 'single',
+        text: 'En una conexión FTP mediante el comando ftp de Linux, para transferir un archivo desde el directorio local al remoto, se utiliza el comando:',
+        options: ['get','put','recv','upload'],
+        correct: [1],
+        explanation: '"put" envía un archivo del cliente al servidor FTP. "get" lo descarga.'
+      },
+      {
+        type: 'single',
+        text: 'Cuando el servidor FTP envía al cliente una respuesta indicando que la acción se realizó correctamente, el código comienza con el número:',
+        options: ['1.','2.','3.','4.'],
+        correct: [1],
+        explanation: 'Los códigos FTP que empiezan por 2 indican éxito (ej: 200, 220, 226).'
+      },
+      {
+        type: 'single',
+        text: 'El comando de la interfaz FTP de Linux que sirve para descargar varios archivos es:',
+        options: ['copy','download','get','mget'],
+        correct: [3],
+        explanation: '"mget" (multiple get) permite descargar múltiples archivos del servidor FTP.'
+      },
+      {
+        type: 'single',
+        text: 'En el módulo de configuración de vsftpd en webmin, ¿dónde se establece que los usuarios trabajen enjaulados (chroot)?',
+        options: ['Local User.','Anonymous FTP.','Generally.','Miscellaneous.'],
+        correct: [0],
+        explanation: 'La opción de jaula (chroot) para usuarios locales se configura en la sección "Local User" de webmin.'
+      },
+      {
+        type: 'single',
+        text: 'La directiva "chroot_local_user=YES" en vsftpd sirve para indicar que:',
+        options: [
+          'El usuario root pueda iniciar sesiones FTP.',
+          'Los usuarios inicien sesiones FTP con permisos de root.',
+          'Los usuarios accedan a la carpeta remota /home/root.',
+          'Los usuarios trabajen enjaulados.'
+        ],
+        correct: [3],
+        explanation: '"chroot_local_user=YES" enjaula a los usuarios locales en su directorio home.'
+      },
+      {
+        type: 'single',
+        text: 'Para iniciar el servidor vsftpd en Ubuntu, debes ejecutar como superusuario el comando:',
+        options: ['/etc/vsftpd start','/etc/init.d/vsftpd','service VSFTPD start','service vsftp start'],
+        correct: [1],
+        explanation: 'El comando correcto es "/etc/init.d/vsftpd start" (o "service vsftpd start").'
+      },
+      {
+        type: 'single',
+        text: 'Cuando en Apache se establece autenticación para una carpeta, las credenciales de los usuarios se almacenan en un archivo llamado:',
+        options: ['.htpasswd.','.htaccess.','auth_basic.','userdir.'],
+        correct: [0],
+        explanation: 'El archivo ".htpasswd" contiene los usuarios y contraseñas cifradas para la autenticación básica en Apache.'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'single',
+        text: '¿Para qué sistemas operativos se distribuye el cliente FileZilla?',
+        options: ['Windows, Linux y MacOS.','Windows.','Linux y Windows.','Linux.'],
+        correct: [0],
+        explanation: 'FileZilla Client tiene versiones para Windows, Linux y macOS.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes no tiene distribución para Linux?',
+        options: ['vsftpd.','ProFTPD.','Pure-FTPd.','Filezilla (servidor).'],
+        correct: [3],
+        explanation: 'FileZilla Server no tiene versión para Linux. Los demás (vsftpd, ProFTPD, Pure-FTPd) sí.'
+      },
+      {
+        type: 'tf',
+        text: 'El comando "open" de la interfaz FTP de Linux sirve para iniciar una sesión con un servidor FTP. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. El comando "open" dentro de la interfaz FTP inicia una conexión con un servidor.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes comandos FTP de Linux cierra la conexión con el servidor sin cerrar la interfaz FTP?',
+        options: ['close','exit','quit','bye'],
+        correct: [0],
+        explanation: '"close" desconecta del servidor pero mantiene la interfaz FTP abierta. "quit"/"bye" cierran también la interfaz.'
+      },
+      {
+        type: 'single',
+        text: 'Tras instalar vsftpd sin configuración adicional, ¿qué usuarios podrían iniciar conexiones FTP al servidor?',
+        options: [
+          'Usuarios anónimos y los locales del equipo servidor.',
+          'Solo usuarios anónimos.',
+          'El usuario que instaló el servidor y el usuario root.',
+          'Ningún usuario.'
+        ],
+        correct: [0],
+        explanation: 'Por defecto, vsftpd permite acceso a usuarios anónimos y a los usuarios locales del sistema.'
+      },
+      {
+        type: 'single',
+        text: 'Una conexión FTP en la que el servidor comunica al cliente el puerto que va a usar para la conexión de datos, se dice que trabaja en modo:',
+        options: ['Pasivo.','Activo.','ASCII.','BINARIO.'],
+        correct: [0],
+        explanation: 'En modo pasivo (PASV), es el servidor quien elige el puerto de datos y lo comunica al cliente.'
+      },
+      {
+        type: 'single',
+        text: 'Sin cambios en la configuración, cuando los usuarios anónimos se conectan a vsftpd acceden a la carpeta:',
+        options: ['/var/lib/ftp','/home/ftp','/srv/ftp','/home/anonymous'],
+        correct: [2],
+        explanation: 'El directorio por defecto para usuarios anónimos en vsftpd es "/srv/ftp".'
+      },
+      {
+        type: 'single',
+        text: 'Para limitar la velocidad de transferencia para conexiones FTP de usuarios anónimos en webmin/vsftpd, debes acceder a:',
+        options: ['Generally.','Miscellaneous.','Anonymous user.','Local User.'],
+        correct: [1],
+        explanation: 'La limitación de velocidad para usuarios anónimos se configura en la sección "Miscellaneous" de la configuración vsftpd en webmin.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de las siguientes afirmaciones NO corresponde a una conexión FTP?',
+        options: [
+          'La información se transmite en texto plano.',
+          'Al conectar hay una autenticación del usuario.',
+          'La contraseña se transmite encriptada.',
+          'Puede permitir borrar archivos almacenados en el servidor.'
+        ],
+        correct: [2],
+        explanation: 'FTP transmite las contraseñas en texto plano, sin cifrado. Para cifrado se usa FTPS o SFTP.'
+      },
+      {
+        type: 'single',
+        text: 'La directiva de vsftpd que establece el número máximo de conexiones simultáneas con el servidor es:',
+        options: ['max_per_ip','max_connections','limit_connections','max_clients'],
+        correct: [3],
+        explanation: '"max_clients" limita el número total de conexiones simultáneas al servidor vsftpd.'
+      }
+    ]
+  },
+  {
+    id: 'SRI04',
+    name: 'Correo electrónico — SMTP, POP3, IMAP',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'fill',
+        text: 'El término en inglés con el que se define al correo no deseado que reciben masivamente los usuarios es ______.',
+        correct: ['spam','SPAM','Spam'],
+        explanation: 'El correo no deseado masivo se conoce como SPAM.'
+      },
+      {
+        type: 'tf',
+        text: 'Si se usa el protocolo POP3, se eliminan los mensajes del buzón de usuario en el servidor cuando se descargan con un cliente. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Por defecto, POP3 descarga y elimina los mensajes del servidor.'
+      },
+      {
+        type: 'single',
+        text: 'Para editar palabras clave que se buscarán en mensajes de correo para filtrado, hay que indicar en main.cf la ruta de ese archivo en la directiva:',
+        options: ['smtpd_sender_restrictions','smtpd_keys_restrictions','keywords_checks','body_checks'],
+        correct: [3],
+        explanation: 'La directiva "body_checks" en Postfix permite definir un archivo con patrones para filtrar el cuerpo de los mensajes.'
+      },
+      {
+        type: 'single',
+        text: 'Los códigos de respuesta SMTP que comienzan por 3 indican:',
+        options: [
+          'La operación solicitada no se ha podido realizar ni se podrá realizar.',
+          'La operación no se ha podido realizar temporalmente pero es posible más tarde.',
+          'Se requiere el envío de más información para completar la operación.',
+          'La operación se ha realizado con éxito.'
+        ],
+        correct: [2],
+        explanation: 'Los códigos 3xx en SMTP indican que se necesita más información para completar la operación.'
+      },
+      {
+        type: 'multi',
+        text: 'Señala cuáles de los siguientes programas son agentes MTA de correo electrónico:',
+        options: ['Microsoft Exchange Server.','SendMail.','hMailServer.','Postfix.','QMail.','Thunderbird.'],
+        correct: [0,1,2,3,4],
+        explanation: 'Los MTA (Mail Transfer Agent) son: Exchange, Sendmail, hMailServer, Postfix y QMail. Thunderbird es un MUA (cliente).'
+      },
+      {
+        type: 'tf',
+        text: 'Thunderbird permite cifrar los mensajes con un certificado pero no permite firmarlos digitalmente. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. Thunderbird permite tanto cifrar como firmar digitalmente los mensajes con certificados.'
+      },
+      {
+        type: 'single',
+        text: 'El archivo en el que se establecen los alias de cuentas de correo de Postfix en Linux Ubuntu es:',
+        options: ['/etc/aliases','/etc/postfix/alias','/etc/postfix/alias.conf','/etc/postfix/aliases.conf'],
+        correct: [0],
+        explanation: 'Los alias de Postfix se definen en "/etc/aliases".'
+      },
+      {
+        type: 'single',
+        text: 'Para especificar que un dominio va a ser dominio virtual para Postfix, se usa la directiva:',
+        options: ['virtual_domains','virtual_alias_domains','mydestination','relay_domains'],
+        correct: [1],
+        explanation: '"virtual_alias_domains" en main.cf de Postfix declara los dominios virtuales.'
+      },
+      {
+        type: 'single',
+        text: 'Si quieres indicar que los equipos de la red 192.168.3.0 pueden usar el servidor para enviar correo, debes configurar:',
+        options: ['inet_interfaces','mynetworks','relayhost','no_reject_ip'],
+        correct: [1],
+        explanation: '"mynetworks" en Postfix define qué redes pueden usar el servidor como relay de correo.'
+      },
+      {
+        type: 'tf',
+        text: 'El protocolo IMAP permite que dos personas distintas accedan al buzón de un usuario desde dos ordenadores distintos y a la vez. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. IMAP mantiene los mensajes en el servidor y permite acceso concurrente desde múltiples clientes.'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'single',
+        text: 'Un servidor SMTP escucha a los clientes en el puerto:',
+        options: ['TCP 25.','UDP 25.','TCP 21.','UDP 21.'],
+        correct: [0],
+        explanation: 'El servidor SMTP usa el puerto TCP 25 para recibir correos de otros servidores.'
+      },
+      {
+        type: 'tf',
+        text: 'Tras iniciar una conexión Telnet con un servidor SMTP, el primer comando que hay que enviar para poder enviar un mensaje es MAIL FROM. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. El primer comando debe ser HELO o EHLO para presentarse al servidor antes de MAIL FROM.'
+      },
+      {
+        type: 'single',
+        text: 'Un agente X de correo electrónico ha recibido un mensaje y lo está enviando a un servidor del mismo tipo. El agente X es un agente:',
+        options: ['MDA.','MUA.','MMA.','MTA.'],
+        correct: [3],
+        explanation: 'Un MTA (Mail Transfer Agent) se encarga de la transmisión de mensajes entre servidores de correo.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes servidores es un agente MDA de correo electrónico?',
+        options: ['Dovecot.','Postfix.','Sendmail.','Thunderbird.'],
+        correct: [0],
+        explanation: 'Dovecot es un servidor MDA/IMAP-POP3. Los MDA entregan el correo en el buzón del usuario final.'
+      },
+      {
+        type: 'multi',
+        text: 'Señala cuáles de los siguientes programas son agentes MUA (clientes de correo):',
+        options: ['Evolution.','mutt.','Thunderbird.','Windows Live Mail.','Sendmail.','Dovecot.','Postfix.'],
+        correct: [0,1,2,3],
+        explanation: 'Los MUA (Mail User Agent) son: Evolution, mutt, Thunderbird y Windows Live Mail. Sendmail, Dovecot y Postfix son MTA/MDA.'
+      },
+      {
+        type: 'tf',
+        text: 'Si en el archivo /etc/aliases hay una línea "profes:luis", el correo enviado a "profes" se almacena en el buzón de "luis". ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Los alias en /etc/aliases redirigen el correo de una cuenta a otra.'
+      },
+      {
+        type: 'single',
+        text: 'Cuando el servidor FTP envía al cliente una respuesta indicando éxito, el código comienza con el número:',
+        options: ['1.','2.','3.','4.'],
+        correct: [1],
+        explanation: 'Los códigos que comienzan por 2 (2xx) indican que la acción se realizó correctamente.'
+      },
+      {
+        type: 'single',
+        text: 'Para especificar que un servidor MTA es servidor de correo en un dominio, hay que añadir en la zona directa correspondiente un registro de tipo:',
+        options: ['A.','PTR.','NS.','MX.'],
+        correct: [3],
+        explanation: 'El registro MX (Mail Exchanger) indica qué servidores gestionan el correo de un dominio.'
+      },
+      {
+        type: 'fill',
+        text: 'Escribe el nombre del archivo principal de configuración del servidor Postfix en Linux Ubuntu, incluyendo la ruta del archivo:',
+        correct: ['/etc/postfix/main.cf'],
+        explanation: 'El archivo principal de configuración de Postfix es "/etc/postfix/main.cf".'
+      },
+      {
+        type: 'tf',
+        text: 'El archivo /etc/mailname de Linux Ubuntu contiene el nombre del servidor de correo. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. /etc/mailname contiene el nombre del host/dominio que aparece en el correo saliente, no el nombre del servidor propiamente dicho.'
+      }
+    ]
+  },
+  {
+    id: 'SRI05',
+    name: 'Servidor web Apache — HTTP/HTTPS',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'tf',
+        text: 'Los servidores virtuales basados en direcciones IP permiten que Apache use una misma dirección IP para escuchar peticiones sobre varios servidores virtuales. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. Los virtual hosts basados en IP requieren una IP diferente por cada servidor virtual. Los basados en nombre comparten IP.'
+      },
+      {
+        type: 'tf',
+        text: 'En la directiva "DirectoryIndex" sólo se puede especificar el nombre de un archivo. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. DirectoryIndex admite varios archivos por orden de preferencia, ej: "DirectoryIndex index.html index.php".'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes no es un método de petición HTTP?',
+        options: ['INFO.','POST.','GET.','HEAD.'],
+        correct: [0],
+        explanation: 'INFO no es un método HTTP estándar. Los métodos estándar incluyen GET, POST, HEAD, PUT, DELETE, etc.'
+      },
+      {
+        type: 'fill',
+        text: 'El comando de Linux incluido en la distribución de Apache que sirve para activar un módulo Apache es ______.',
+        correct: ['a2enmod'],
+        explanation: '"a2enmod" (Apache2 Enable Module) activa un módulo Apache en Debian/Ubuntu.'
+      },
+      {
+        type: 'single',
+        text: 'Por defecto, un servidor HTTPS escucha en el puerto:',
+        options: ['443.','80.','8080.','63.'],
+        correct: [0],
+        explanation: 'HTTPS usa por defecto el puerto TCP 443.'
+      },
+      {
+        type: 'fill',
+        text: 'Escribe en mayúsculas el nombre del método de petición HTTP que se utiliza cuando el navegador envía datos de un formulario al pulsar el botón ENVIAR:',
+        correct: ['POST'],
+        explanation: 'El método POST envía los datos del formulario en el cuerpo de la petición HTTP.'
+      },
+      {
+        type: 'tf',
+        text: 'No se pueden crear servidores virtuales en Apache si no hay establecida una directiva NameVirtualHost indicando direcciones IP y puerto de escucha. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. En Apache 2.2, la directiva NameVirtualHost es necesaria para virtual hosts basados en nombre.'
+      },
+      {
+        type: 'fill',
+        text: 'Cuando en un navegador escribimos "http://www.educacion.es", nos conectamos con el puerto número ______ TCP del servidor.',
+        correct: ['80'],
+        explanation: 'HTTP sin especificar puerto usa por defecto el puerto 80.'
+      },
+      {
+        type: 'single',
+        text: 'El encabezado "Date" de una respuesta HTTP indica:',
+        options: [
+          'La fecha y hora en que comenzó el envío del recurso solicitado.',
+          'La fecha y hora en que se recibió la petición.',
+          'La fecha y hora en que terminó el envío del recurso solicitado.',
+          'La fecha y hora en que se inició el envío de la petición.'
+        ],
+        correct: [0],
+        explanation: 'El encabezado Date indica la fecha y hora de inicio del envío de la respuesta.'
+      },
+      {
+        type: 'single',
+        text: 'La directiva de configuración Apache "KeepAlive" establece:',
+        options: [
+          'Si se mantiene una conexión con un cliente para la petición y envío de todos los recursos de una página.',
+          'El tiempo máximo que puede durar una conexión HTTP con un cliente.',
+          'El tiempo máximo que puede transcurrir desde que un cliente hace una petición hasta la siguiente.',
+          'El número máximo de recursos enviados en un mensaje de respuesta.'
+        ],
+        correct: [0],
+        explanation: '"KeepAlive" determina si se mantiene la conexión TCP para enviar múltiples recursos de una misma página.'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'tf',
+        text: 'Para que Apache establezca las directivas del archivo /etc/apache2/ports.conf es necesario que haya una directiva Include para ese archivo dentro del /etc/apache2/apache2.conf. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Apache carga ports.conf mediante una directiva Include en apache2.conf.'
+      },
+      {
+        type: 'single',
+        text: 'La directiva de Apache que establecería que por defecto se entregue "principal.html" cuando los clientes no especifiquen ningún archivo en la URL es:',
+        options: ['DirectoryIndex.','ServerRoot.','DocumentRoot.','PrimaryDocument.'],
+        correct: [0],
+        explanation: '"DirectoryIndex principal.html" hace que Apache sirva ese archivo cuando no se indica ninguno en la URL.'
+      },
+      {
+        type: 'single',
+        text: 'En Linux Debian/Ubuntu, el archivo principal de configuración de Apache:',
+        options: [
+          'Se encuentra en /etc/apache2 y se llama apache2.conf.',
+          'Se encuentra en /etc/apache2 y se llama http.conf.',
+          'Se encuentra en /var/www y se llama index.html.',
+          'Se encuentra en /etc/apache2/sites-available y se llama default.conf.'
+        ],
+        correct: [0],
+        explanation: 'El archivo principal de Apache en Debian/Ubuntu es "/etc/apache2/apache2.conf".'
+      },
+      {
+        type: 'multi',
+        text: 'Indica cuáles de los siguientes archivos se tienen que enviar a una Autoridad de Certificación (CA) para que nos emita un Certificado Digital:',
+        options: ['De petición de firma.','De clave privada.','De clave pública.','De autofirma.','De conexión SSL.','De cifrado.'],
+        correct: [0,1],
+        explanation: 'A la CA se envía la CSR (Certificate Signing Request / petición de firma) y la clave privada para que emita el certificado.'
+      },
+      {
+        type: 'single',
+        text: 'El sistema que sirve para establecer desde qué equipos se pueden visitar las páginas web de una determinada carpeta del servidor es un sistema de:',
+        options: ['Control de acceso.','Autenticación.','Autorización.','Confidencialidad.'],
+        correct: [0],
+        explanation: 'Restringir el acceso por IP/red es un sistema de "Control de acceso" en Apache (directivas Allow/Deny o RequireAll).'
+      },
+      {
+        type: 'single',
+        text: 'Podemos saber los módulos Apache que están activados mediante el contenido de la carpeta:',
+        options: ['/etc/apache2/mods-enabled.','/etc/apache2/mods-available.','/usr/lib/apache2/mods.','/usr/lib/apache2/activated-mods.'],
+        correct: [0],
+        explanation: '"mods-enabled" contiene los módulos activos (enlaces simbólicos). "mods-available" contiene todos los disponibles.'
+      },
+      {
+        type: 'tf',
+        text: 'Para iniciar el servidor Apache en Linux Debian/Ubuntu se puede ejecutar el comando "sudo /etc/init.d apache2 start". ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. El comando correcto es "sudo /etc/init.d/apache2 start" (con barra entre init.d y apache2) o "sudo service apache2 start".'
+      },
+      {
+        type: 'single',
+        text: 'Cuando un navegador web solicita una página web con documento HTML y varias imágenes:',
+        options: [
+          'El navegador envía un mensaje de petición por cada imagen.',
+          'El navegador envía un solo mensaje y el servidor envía el HTML y las imágenes juntas.',
+          'El navegador envía un solo mensaje y el servidor envía el HTML más una respuesta con todas las imágenes.',
+          'El navegador envía una petición para el HTML y otra para las imágenes del mismo tipo.'
+        ],
+        correct: [0],
+        explanation: 'HTTP requiere una petición separada por cada recurso (cada imagen, CSS, JS, etc.).'
+      },
+      {
+        type: 'tf',
+        text: 'En la URL "http://http.pc.ejemplo.com/index.html", el nombre del equipo servidor es "pc.ejemplo.com". ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. El nombre del equipo servidor en esa URL es "http.pc.ejemplo.com" (el hostname es "http", no "pc").'
+      },
+      {
+        type: 'single',
+        text: 'Cuando se establece autenticación en Apache para una carpeta, las credenciales se almacenan en un archivo llamado:',
+        options: ['.htpasswd.','.htaccess.','auth_basic.','userdir.'],
+        correct: [0],
+        explanation: '".htpasswd" contiene los usuarios y contraseñas para la autenticación básica de Apache.'
+      }
+    ]
+  },
+  {
+    id: 'SRI06',
+    name: 'Mensajería instantánea, Chat y Noticias',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'single',
+        text: 'Una de las siguientes funcionalidades de un cliente de mensajería instantánea es básica (la incluye cualquier cliente):',
+        options: ['Transmisión de archivos adjuntos.','Gestión de contactos.','Comunicación simultánea entre varios usuarios.','Transmisión de audio.'],
+        correct: [1],
+        explanation: 'La gestión de contactos es una funcionalidad básica incluida en cualquier cliente de mensajería instantánea.'
+      },
+      {
+        type: 'fill',
+        text: 'En el servicio de chat se usa el protocolo ______.',
+        correct: ['IRC'],
+        explanation: 'IRC (Internet Relay Chat) es el protocolo estándar utilizado en los servicios de chat.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes programas es un cliente lector de noticias con distribución solo para Windows?',
+        options: ['Microsoft Live Mail.','Pan.','Knode.','Xnews.'],
+        correct: [3],
+        explanation: 'Xnews es un lector de noticias exclusivo para Windows. Pan y Knode son multiplataforma (Linux/Unix).'
+      },
+      {
+        type: 'single',
+        text: 'Una lista de distribución en la que solo publican mensajes los usuarios designados como encargados es:',
+        options: ['Una lista privada.','Un boletín de noticias.','Una lista de debate.','Una lista personalizada.'],
+        correct: [1],
+        explanation: 'Un "boletín de noticias" (newsletter) es una lista donde solo los administradores/encargados publican mensajes.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes clientes está orientado fundamentalmente a las videollamadas?',
+        options: ['Skype.','Yahoo! Messenger.','Pidgin.','Psi.'],
+        correct: [0],
+        explanation: 'Skype está especialmente orientado a las videollamadas y llamadas de voz sobre IP.'
+      },
+      {
+        type: 'fill',
+        text: '¿Cuál es el nombre del directorio donde queda almacenado el programa para iniciar y detener el servicio Openfire en sistemas Linux? Escribe solo el nombre del directorio:',
+        correct: ['bin'],
+        explanation: 'El directorio "bin" de Openfire contiene los scripts para iniciar y detener el servicio.'
+      },
+      {
+        type: 'fill',
+        text: 'Los lectores RSS leen primero unos archivos que contienen títulos y breves descripciones de noticias llamados ______.',
+        correct: ['feeds'],
+        explanation: 'Los "feeds" (o canales) RSS/Atom son los archivos XML que los lectores consultan para obtener las noticias.'
+      },
+      {
+        type: 'tf',
+        text: 'Cuando un usuario de mensajería instantánea pasa a estado "no disponible", los usuarios que le tienen en contactos no le ven en su lista. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. El usuario sigue apareciendo en la lista de contactos, pero con el estado "no disponible" o similar.'
+      },
+      {
+        type: 'single',
+        text: 'Un servidor NNTP se comunica con los clientes a través del puerto no seguro:',
+        options: ['TCP 25.','TCP 119.','TCP 563.','TCP 995.'],
+        correct: [1],
+        explanation: 'El protocolo NNTP (noticias) usa el puerto TCP 119. El puerto 563 es para NNTPS (seguro).'
+      },
+      {
+        type: 'single',
+        text: 'Una lista de distribución es privada si:',
+        options: [
+          'No se puede ampliar el número de miembros inicial.',
+          'El propietario es una entidad privada.',
+          'Las suscripciones se aceptan si cumplen unas condiciones.',
+          'Tiene un moderador que controla los mensajes.'
+        ],
+        correct: [2],
+        explanation: 'Una lista privada requiere cumplir condiciones para suscribirse (no es de acceso libre).'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'tf',
+        text: 'Openfire incluye un módulo de administración en su aplicación web para gestionar conferencias. ¿Verdadero o Falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Openfire tiene un plugin de conferencias (MUC - Multi-User Chat) administrable desde la consola web.'
+      },
+      {
+        type: 'single',
+        text: 'Una lista en la que solo puede enviar mensajes el propietario y/o los administradores es una lista:',
+        options: ['Privada.','Cerrada.','Exclusiva.','Moderada.'],
+        correct: [1],
+        explanation: 'Una lista "cerrada" restringe el envío de mensajes solo al propietario y administradores.'
+      },
+      {
+        type: 'single',
+        text: 'Un grupo de noticias "comp.*" trata temas de:',
+        options: ['Ocio y tiempo libre.','Relaciones sociales.','Comerciales.','Informática.'],
+        correct: [3],
+        explanation: 'La jerarquía "comp.*" en Usenet está dedicada a temas relacionados con informática y computación.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de las siguientes NO es una norma de respeto en el uso de la mensajería instantánea?',
+        options: [
+          'Se deben tratar los asuntos con humor para intentar alegrar la vida a los demás.',
+          'Se debe adaptar el lenguaje al del otro.',
+          'Se deben dar por terminadas las conversaciones con mensajes que así lo indiquen.',
+          'No es adecuado usar verbos que denoten que se exige algo.'
+        ],
+        correct: [0],
+        explanation: 'Usar humor indiscriminadamente no es una norma de respeto; puede malinterpretarse en la comunicación escrita.'
+      },
+      {
+        type: 'single',
+        text: 'Que los miembros de una lista reciban mensajes en "modo normal" significa que:',
+        options: [
+          'Reciben todos los mensajes de la lista completos.',
+          'Reciben los mensajes desde su servidor POP.',
+          'Reciben los mensajes desde el servidor de listas.',
+          'Reciben los mensajes online.'
+        ],
+        correct: [0],
+        explanation: 'El "modo normal" implica recibir cada mensaje completo individualmente, sin resúmenes.'
+      },
+      {
+        type: 'single',
+        text: 'Señala la afirmación FALSA correspondiente a un servicio de noticias (Usenet/NNTP):',
+        options: [
+          'Los usuarios deben suscribirse para recibir las noticias.',
+          'Los servidores recopilan noticias de otros servidores.',
+          'Las noticias se envían por correo electrónico a los usuarios.',
+          'Los servidores de noticias envían noticias a otros servidores.'
+        ],
+        correct: [2],
+        explanation: 'Las noticias de Usenet no se envían por correo; se accede a ellas mediante un lector NNTP o interfaz web.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes NO es un cliente de Chat (IRC) sino de mensajería instantánea?',
+        options: ['mIRC.','SolarIRC.','Xchat.','psi.'],
+        correct: [3],
+        explanation: 'Psi es un cliente de mensajería instantánea XMPP/Jabber, no un cliente IRC.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de las siguientes NO es una característica del servicio IRC?',
+        options: [
+          'Los usuarios no necesitan registrarse para acceder al servicio.',
+          'El usuario dispone de una lista de contactos con los que se puede conectar.',
+          'Los usuarios se conectan a salas del servidor con temas determinados.',
+          'En una sala pueden intervenir muchos usuarios.'
+        ],
+        correct: [1],
+        explanation: 'IRC no tiene lista de contactos persistente como la mensajería instantánea; los usuarios entran en canales/salas.'
+      },
+      {
+        type: 'single',
+        text: 'Una lista de distribución a la que solo pueden enviar mensajes los usuarios de la lista es:',
+        options: ['Privada.','Estática.','Cerrada.','Exclusiva.'],
+        correct: [2],
+        explanation: 'Una lista "cerrada" restringe el envío solo a sus miembros.'
+      },
+      {
+        type: 'single',
+        text: '¿Cuál de los siguientes programas es un cliente gráfico de mensajería instantánea?',
+        options: ['Psi.','Finch.','Pebrot.','Bitlbee.'],
+        correct: [0],
+        explanation: 'Psi es un cliente gráfico de mensajería instantánea XMPP. Finch es la versión de consola de Pidgin.'
+      }
+    ]
+  },
+  {
+    id: 'SRI07',
+    name: 'Multimedia y Streaming',
+    questions: [
+      // ── Intento 1 ──
+      {
+        type: 'single',
+        text: 'Los archivos multimedia pueden ser reproducidos en cualquier sistema operativo:',
+        options: [
+          'No, solo en los que contengan formatos compatibles con el archivo.',
+          'Sí, siempre que tengamos el software con el codec adecuado.',
+          'Sí, el sistema operativo puede reproducir cualquier formato.',
+          'No, hay que actualizar el sistema operativo para soportar los formatos.'
+        ],
+        correct: [1],
+        explanation: 'Con el software y codec adecuados, un archivo multimedia puede reproducirse en cualquier sistema operativo.'
+      },
+      {
+        type: 'single',
+        text: 'Un formato de vídeo "sin pérdida", ¿qué significa?',
+        options: [
+          'Es un formato que realiza una compresión eficiente del archivo multimedia.',
+          'Es un formato que elimina información no perceptible por el oído humano.',
+          'Es un formato que realiza la compresión eliminando redundancias en la señal.',
+          'Ninguna respuesta es correcta.'
+        ],
+        correct: [2],
+        explanation: 'El formato sin pérdida (lossless) elimina redundancias sin perder información de la señal original.'
+      },
+      {
+        type: 'single',
+        text: '¿Un usuario cliente necesita conocer los protocolos de videoconferencia para realizarla?',
+        options: [
+          'No, el software tiene implementado ese soporte.',
+          'Sí, le permitirá mejorar la configuración del software.',
+          'No, siempre habrá un software que lo hará todo.',
+          'Ninguna es correcta.'
+        ],
+        correct: [0],
+        explanation: 'El usuario no necesita conocer los protocolos; el software los gestiona de forma transparente.'
+      },
+      {
+        type: 'single',
+        text: '¿Qué es RTSP?',
+        options: [
+          'Es un protocolo de nivel de aplicación para la gestión y control de la transmisión de flujos multimedia hacia un cliente.',
+          'Es un protocolo de nivel de aplicación encapsulado en HTTP.',
+          'Es un servicio del servidor de streaming.',
+          'Es un servicio en el equipo cliente para la recepción de streaming.'
+        ],
+        correct: [0],
+        explanation: 'RTSP (Real Time Streaming Protocol) controla la transmisión de flujos multimedia en tiempo real.'
+      },
+      {
+        type: 'single',
+        text: 'Para conseguir una muestra fidedigna en un archivo multimedia, debemos:',
+        options: [
+          'No codificarlo.',
+          'Aumentar en lo posible la frecuencia de muestreo y la calidad.',
+          'Aumentar el tamaño de las imágenes.',
+          'Aumentar la calidad de las imágenes.'
+        ],
+        correct: [1],
+        explanation: 'Una mayor frecuencia de muestreo y mayor resolución/calidad produce una muestra más fiel al original.'
+      },
+      {
+        type: 'single',
+        text: 'En una emisión en directo, ¿podemos reproducirla en un navegador web?',
+        options: [
+          'No, para poder reproducirlo debe estar el archivo completo en el servidor.',
+          'Sí, es posible.',
+          'Sí, si el servidor de streaming accede al equipo multimedia que lo realiza.',
+          'Sólo si hay ancho de banda suficiente.'
+        ],
+        correct: [1],
+        explanation: 'Sí, es posible reproducir una emisión en directo en un navegador web.'
+      },
+      {
+        type: 'single',
+        text: 'Webinar es…',
+        options: [
+          'Un tipo de conferencia a través de Internet.',
+          'Un tipo de conferencia, taller o seminario que se transmite por la web.',
+          'Un tipo de videoconferencia.',
+          'Ninguna respuesta es correcta.'
+        ],
+        correct: [1],
+        explanation: 'Un webinar es un seminario, taller o conferencia que se transmite y puede visualizarse a través de la web.'
+      },
+      // ── Intento 2 ──
+      {
+        type: 'single',
+        text: '¿Qué es FPS?',
+        options: [
+          'Es un formato de archivo multimedia.',
+          'Es un indicador de la frecuencia con la que los fotogramas se muestran por unidad de tiempo (segundo).',
+          'Significa "Flaps per second".',
+          'Es un formato de archivo de audio.'
+        ],
+        correct: [1],
+        explanation: 'FPS (Frames Per Second) indica cuántos fotogramas se muestran por segundo en un vídeo.'
+      },
+      {
+        type: 'tf',
+        text: 'Un codec de audio es un archivo comprimido que se utiliza para transferir más rápido un archivo de audio multimedia. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. Un codec (COmpressor-DECompressor) es un software que codifica/decodifica señales de audio o vídeo.'
+      },
+      {
+        type: 'tf',
+        text: 'Los archivos de vídeo son imágenes superpuestas una detrás de otra. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Un vídeo es una secuencia de imágenes (fotogramas) reproducidas a cierta velocidad (FPS).'
+      },
+      {
+        type: 'tf',
+        text: 'Los plugins son subprogramas que se utilizan solo en navegadores web. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [1],
+        explanation: 'Falso. Los plugins (complementos) pueden usarse en muchos tipos de aplicaciones, no solo en navegadores.'
+      },
+      {
+        type: 'single',
+        text: 'En una emisión en directo por streaming, ¿dónde se origina el archivo multimedia?',
+        options: [
+          'En el servidor que almacena el archivo multimedia.',
+          'No existen emisiones en directo por streaming.',
+          'Mediante la captura con una cámara con audio conectada a un equipo que envía el resultado al servidor de streaming.',
+          'Ninguna respuesta es correcta.'
+        ],
+        correct: [2],
+        explanation: 'En directo, el contenido se captura (cámara/micrófono), se codifica en un equipo y se envía al servidor de streaming.'
+      },
+      {
+        type: 'single',
+        text: 'Al entrar en la web de una cadena de televisión para ver un programa ya emitido, ¿cómo se visualiza el contenido?',
+        options: [
+          'Necesitaremos un plugin, en la mayoría de casos, y se realizará por streaming.',
+          'Descargaremos el programa completo y lo reproduciremos.',
+          'No existe esta posibilidad.',
+          'Ninguna es correcta.'
+        ],
+        correct: [0],
+        explanation: 'Los contenidos de televisión a la carta generalmente se reproducen por streaming, a menudo con un plugin o player.'
+      },
+      {
+        type: 'single',
+        text: 'La aplicación VLC, ¿puede reproducir archivos de audio?',
+        options: [
+          'No, solo puede reproducir audio incrustado en vídeo.',
+          'Sí, siempre y cuando tenga el codec de audio.',
+          'Sí, pero ocultando el formato de vídeo.',
+          'Ninguna es correcta.'
+        ],
+        correct: [3],
+        explanation: 'VLC puede reproducir archivos de audio sin necesidad de codec externo ya que lleva sus propios codecs integrados, por lo que "Ninguna es correcta" respecto a las limitaciones indicadas.'
+      },
+      {
+        type: 'tf',
+        text: 'Con el protocolo HTTP se puede realizar streaming. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Tecnologías como HLS (HTTP Live Streaming) y DASH utilizan HTTP para el streaming de contenidos.'
+      },
+      {
+        type: 'single',
+        text: 'En una aplicación de correo electrónico, ¿podemos ver una página sindicada aunque tenga formato web?',
+        options: [
+          'No, no es un programa específico.',
+          'Sí, es posible.',
+          'Sí, pero debe tener un plugin para el visionado.',
+          'Ninguna es correcta.'
+        ],
+        correct: [1],
+        explanation: 'Sí, algunos clientes de correo como Thunderbird permiten suscribirse y visualizar feeds RSS/Atom.'
+      },
+      {
+        type: 'tf',
+        text: 'Los formatos de audio son contenedores multimedia. ¿Verdadero o falso?',
+        options: ['Verdadero','Falso'],
+        correct: [0],
+        explanation: 'Verdadero. Formatos como MP4, MKV, AVI o incluso MP3 son contenedores que pueden albergar diferentes streams de audio/vídeo.'
+      },
+      {
+        type: 'single',
+        text: '¿Qué es una imagen vectorial?',
+        options: [
+          'Son imágenes formadas por objetos geométricos independientes, definidos por atributos matemáticos de forma, posición, color, etc.',
+          'Son imágenes tratadas con software especial como Flash de Adobe.',
+          'Son imágenes con formato de pixelización comprimida.',
+          'Son imágenes formadas por código XML para definir sus características.'
+        ],
+        correct: [0],
+        explanation: 'Las imágenes vectoriales se basan en fórmulas matemáticas que definen objetos geométricos, escalables sin pérdida de calidad.'
+      },
+      {
+        type: 'single',
+        text: '¿Qué es un reproductor multimedia?',
+        options: [
+          'Es un software que permite la reproducción de archivos multimedia.',
+          'Es un software que permite conectarse con el servidor de streaming para enviar o recibir archivos multimedia codificados.',
+          'Es un software propietario que está incluido en el sistema operativo.',
+          'Ninguna respuesta es correcta.'
+        ],
+        correct: [0],
+        explanation: 'Un reproductor multimedia es un software que permite reproducir archivos de audio y vídeo.'
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  moduleId: null,
+  questions: [],
+  current: 0,
+  score: 0,
+  answered: false,
+  selectedOptions: [],
+  results: [],
+  incorrectList: [],
+  retryQueue: [],
+  retryDepth: 0,
+  sourceLabel: ''
+};
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  const grid = document.getElementById('modules-grid');
+  MODULES.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.innerHTML = `
+      <div class="module-id">${m.id}</div>
+      <div class="module-name">${m.name}</div>
+      <div class="module-meta">
+        <span><i>${m.questions.length}</i> preguntas</span>
+      </div>
+    `;
+    card.onclick = () => startQuiz(m.id);
+    grid.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ LOGIC
+// ═══════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function resolveModuleLabel(moduleId) {
+  return moduleId === 'ALL'
+    ? 'Todos los módulos'
+    : moduleId + ' — ' + (MODULES.find(x => x.id === moduleId)?.name || '');
+}
+
+function startQuiz(moduleId, customQuestions = null, customLabel = null) {
+  state.moduleId = moduleId;
+  let qs = [];
+  if (Array.isArray(customQuestions) && customQuestions.length) {
+    qs = [...customQuestions];
+  } else if (moduleId === 'ALL') {
+    MODULES.forEach(m => qs.push(...m.questions));
+  } else {
+    const m = MODULES.find(x => x.id === moduleId);
+    qs = m ? [...m.questions] : [];
+  }
+
+  state.questions = shuffle(qs);
+  state.current = 0;
+  state.score = 0;
+  state.results = [];
+  state.incorrectList = [];
+  state.sourceLabel = customLabel || resolveModuleLabel(moduleId);
+
+  showScreen('quiz');
+  document.getElementById('quiz-module-label').textContent = state.sourceLabel;
+  document.getElementById('hdr-info').textContent = state.sourceLabel;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const idx = state.current;
+
+  state.answered = false;
+  state.selectedOptions = [];
+
+  // Counter & progress
+  document.getElementById('q-counter').textContent = `Pregunta ${idx+1} de ${total}`;
+  document.getElementById('progress-fill').style.width = `${(idx/total)*100}%`;
+  document.getElementById('quiz-score-badge').innerHTML = `<b>${state.score}</b> / ${idx}`;
+
+  // Type badge
+  const badge = document.getElementById('q-type-badge');
+  const typeLabels = { single:'opción única', multi:'múltiple', tf:'verdadero/falso', fill:'completar' };
+  const typeClasses = { single:'type-single', multi:'type-multi', tf:'type-tf', fill:'type-fill' };
+  badge.textContent = typeLabels[q.type] || q.type;
+  badge.className = 'q-type-badge ' + (typeClasses[q.type]||'');
+
+  // Question text
+  document.getElementById('q-text').textContent = q.text;
+
+  // Hide feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+  fb.className = 'feedback-box';
+
+  // Buttons
+  document.getElementById('btn-confirm').style.display = 'inline-block';
+  document.getElementById('btn-confirm').disabled = true;
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('btn-skip').style.display = 'inline-block';
+
+  // Options vs Fill
+  const optList = document.getElementById('options-list');
+  const fillWrap = document.getElementById('fill-wrap');
+  const fillInput = document.getElementById('fill-input');
+
+  if (q.type === 'fill') {
+    optList.style.display = 'none';
+    fillWrap.style.display = 'flex';
+    fillInput.value = '';
+    fillInput.className = 'fill-input';
+    fillInput.disabled = false;
+    fillInput.focus();
+    fillInput.oninput = () => {
+      document.getElementById('btn-confirm').disabled = fillInput.value.trim() === '';
+    };
+    fillInput.onkeydown = (e) => {
+      if (e.key === 'Enter' && !document.getElementById('btn-confirm').disabled) confirmAnswer();
+    };
+  } else {
+    optList.style.display = 'flex';
+    fillWrap.style.display = 'none';
+    optList.innerHTML = '';
+    const letters = ['a','b','c','d','e','f','g'];
+    q.options.forEach((opt, i) => {
+      const li = document.createElement('li');
+      li.className = 'option-item';
+      li.innerHTML = `<span class="option-letter">${letters[i]}.</span><span>${opt}</span>`;
+      li.onclick = () => toggleOption(i, li, q.type);
+      optList.appendChild(li);
+    });
+  }
+}
+
+function toggleOption(idx, el, type) {
+  if (state.answered) return;
+  if (type === 'single' || type === 'tf') {
+    document.querySelectorAll('.option-item').forEach(li => li.classList.remove('selected'));
+    state.selectedOptions = [idx];
+  } else {
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+      state.selectedOptions = state.selectedOptions.filter(x => x !== idx);
+    } else {
+      el.classList.add('selected');
+      state.selectedOptions.push(idx);
+    }
+    document.getElementById('btn-confirm').disabled = state.selectedOptions.length === 0;
+    return;
+  }
+  el.classList.add('selected');
+  document.getElementById('btn-confirm').disabled = false;
+}
+
+function confirmAnswer() {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  let isCorrect = false;
+  let userAnswerText = '';
+  let correctAnswerText = '';
+
+  if (q.type === 'fill') {
+    const val = document.getElementById('fill-input').value.trim();
+    userAnswerText = val;
+    const correctArr = Array.isArray(q.correct) ? q.correct : [q.correct];
+    isCorrect = correctArr.some(c => c.toLowerCase() === val.toLowerCase());
+    correctAnswerText = correctArr[0];
+    const inp = document.getElementById('fill-input');
+    inp.disabled = true;
+    inp.className = 'fill-input ' + (isCorrect ? 'correct' : 'incorrect');
+  } else {
+    const items = document.querySelectorAll('.option-item');
+    const sel = state.selectedOptions;
+    const correct = q.correct;
+
+    if (q.type === 'multi') {
+      const selSorted = [...sel].sort().join(',');
+      const corrSorted = [...correct].sort().join(',');
+      isCorrect = selSorted === corrSorted;
+    } else {
+      isCorrect = sel.length === 1 && sel[0] === correct[0];
+    }
+
+    items.forEach((item, i) => {
+      item.classList.add('disabled');
+      if (correct.includes(i)) item.classList.add(sel.includes(i) ? 'correct' : 'show-correct');
+      else if (sel.includes(i)) item.classList.add('incorrect');
+    });
+
+    userAnswerText = sel.map(i => q.options[i]).join(', ') || '(sin respuesta)';
+    correctAnswerText = correct.map(i => q.options[i]).join(', ');
+  }
+
+  if (isCorrect) state.score++;
+
+  state.results.push({ q, isCorrect, userAnswerText, correctAnswerText });
+  if (!isCorrect) state.incorrectList.push({ q, userAnswerText, correctAnswerText });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'block';
+  fb.className = 'feedback-box ' + (isCorrect ? 'correct-fb' : 'incorrect-fb');
+  document.getElementById('feedback-label').textContent = isCorrect ? '✓ Correcto' : '✗ Incorrecto';
+  document.getElementById('feedback-text').textContent = q.explanation || '';
+
+  document.getElementById('btn-confirm').style.display = 'none';
+  document.getElementById('btn-skip').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'inline-block';
+  document.getElementById('btn-next').textContent = state.current < state.questions.length - 1 ? 'Siguiente →' : 'Ver resultados →';
+  document.getElementById('quiz-score-badge').innerHTML = `<b>${state.score}</b> / ${state.current+1}`;
+}
+
+function skipQuestion() {
+  const q = state.questions[state.current];
+  state.results.push({ q, isCorrect: false, userAnswerText: '(omitida)', correctAnswerText: '' });
+  state.incorrectList.push({ q, userAnswerText: '(omitida)', correctAnswerText: Array.isArray(q.correct) ? (q.type==='fill' ? q.correct[0] : q.correct.map(i=>q.options[i]).join(', ')) : q.options[q.correct[0]] });
+  nextQuestion();
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════════════
+function showResults() {
+  showScreen('results');
+  const total = state.questions.length;
+  const correct = state.score;
+  const incorrect = total - correct;
+  const pct = Math.round((correct / total) * 100);
+
+  const bigEl = document.getElementById('res-score-big');
+  bigEl.textContent = pct + '%';
+  bigEl.className = 'results-score-big ' + (pct>=85?'grade-a':pct>=70?'grade-b':pct>=50?'grade-c':'grade-d');
+
+  const modName = state.sourceLabel || resolveModuleLabel(state.moduleId);
+  document.getElementById('res-module-name').textContent = modName;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-incorrect').textContent = incorrect;
+  document.getElementById('res-total').textContent = total;
+
+  const reviewBtn = document.getElementById('btn-review-incorrect');
+  if (state.incorrectList.length > 0) {
+    reviewBtn.style.display = 'inline-block';
+    reviewBtn.textContent = state.retryDepth > 0 ? '⟳ &nbsp;Seguir con falladas' : '⟳ &nbsp;Repasar incorrectas';
+  } else {
+    reviewBtn.style.display = 'none';
+  }
+
+  // Incorrect review
+  const reviewSec = document.getElementById('review-section');
+  reviewSec.innerHTML = '';
+  if (state.incorrectList.length > 0) {
+    reviewSec.innerHTML = `<div class="review-title">// Preguntas incorrectas — repasa estos conceptos</div>`;
+    state.incorrectList.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'review-item';
+      const corrText = item.correctAnswerText || (item.q.type==='fill' ? item.q.correct[0] : item.q.correct.map(i=>item.q.options[i]).join(', '));
+      div.innerHTML = `
+        <div class="review-q">${item.q.text}</div>
+        <div class="review-answer-row"><span class="review-lbl">Tu respuesta:</span><span class="review-your">${item.userAnswerText}</span></div>
+        <div class="review-answer-row" style="margin-top:4px"><span class="review-lbl">Correcta:</span><span class="review-correct">${corrText}</span></div>
+        ${item.q.explanation ? `<div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.6">${item.q.explanation}</div>` : ''}
+      `;
+      reviewSec.appendChild(div);
+    });
+  } else {
+    reviewSec.innerHTML = `<div style="color:var(--green);font-size:13px;letter-spacing:2px;padding:20px 0">✓ ¡Perfecto! Todas las respuestas son correctas.</div>`;
+  }
+
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+function repeatQuiz() {
+  state.retryQueue = [];
+  state.retryDepth = 0;
+  startQuiz(state.moduleId);
+}
+
+function retryIncorrect() {
+  if (!state.incorrectList.length) return;
+  const failedQuestions = state.incorrectList.map(item => item.q);
+  state.retryQueue = failedQuestions;
+  state.retryDepth += 1;
+  const suffix = state.retryDepth === 1 ? ' — repaso de incorrectas' : ` — repaso de incorrectas (${state.retryDepth})`;
+  startQuiz(state.moduleId, failedQuestions, resolveModuleLabel(state.moduleId) + suffix);
+}
+
+function exitQuiz() { goHome(); }
+function goHome() {
+  state.retryQueue = [];
+  state.retryDepth = 0;
+  state.sourceLabel = '';
+  showScreen('home');
+  document.getElementById('hdr-info').textContent = 'Selecciona un módulo';
+  document.getElementById('progress-fill').style.width = '0%';
+}
+
+function showScreen(name) {
+  document.getElementById('screen-home').style.display = name==='home' ? 'block' : 'none';
+  document.getElementById('screen-quiz').style.display = name==='quiz' ? 'block' : 'none';
+  document.getElementById('screen-results').style.display = name==='results' ? 'block' : 'none';
+}
+
+init();
+</script>
+</body>
+</html>
